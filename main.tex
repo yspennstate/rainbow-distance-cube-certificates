@@ -1,0 +1,360 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\D}{\mathcal{D}}
+\newcommand{\ind}{\mathbf{1}}
+
+\title[Rainbow distances and exact cube certificates]{Structural bounds and exact cube certificates for rainbow distances}
+
+\author{Yitzchak Shmalo}
+\address{Einstein Institute of Mathematics, The Hebrew University of Jerusalem, Jerusalem 9190401, Israel}
+\email{yspennstate@gmail.com}
+
+\date{December 2026}
+
+\subjclass[2020]{52C10, 05D10, 05A05}
+\keywords{Rainbow distances, distinct-distance subsets, Hamming cube, integer cut polytope, parity obstruction, Euclidean Gram matrix}
+
+\begin{document}
+
+\begin{abstract}
+A finite Euclidean point set is called \emph{rainbow} if all of its pairwise distances are distinct. We establish a self-contained geometric cover for sets containing no rainbow $m$-subset, yielding an explicit exponential upper bound $R_d(m) \le 2K^d - q^d + 1$ in ambient dimension $d$ and a linear bound when affine hyperplanes and spheres have bounded occupancy. For the binary cube $\{0,1\}^d$, we develop an exact integer cut formulation, prove a parity obstruction whose tightness is governed by whether $m$ or $m - 2$ is a perfect square, and determine the exact minimum dimensions $h(3) = 3$, $h(4) = 6$, $h(5) = 11$, and $h(6) = 15$ via integer certificates. Finally, explicit rational Gram matrices realize $d + 1$ affinely independent points in $\R^d$ with $d$ distinct distances and no scalene triangle.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+For a finite point set $X \subset \R^d$, write
+\[
+  \D(X) := \{\|x - y\|^2 : x, y \in X,\ x \neq y\}
+\]
+for its set of nonzero squared Euclidean distances. Squaring strictly positive lengths preserves equality and inequality, so $X$ is \emph{rainbow}---that is, all $\binom{|X|}{2}$ pairwise distances are distinct---if and only if $|\D(X)| = \binom{|X|}{2}$. For each integer $m \ge 3$, define $R_d(m)$ to be the least integer $N$ such that every $N$-element subset of $\R^d$ contains a rainbow $m$-subset, and set
+\[
+  F_m(d) := \max\{|X| : X \subset \R^d \text{ is finite and contains no rainbow } m\text{-subset}\},
+\]
+so that $R_d(m) = F_m(d) + 1$ once $F_m(d)$ is shown to be finite (with $F_m(0) = 1$). A central asymptotic problem asks whether, for every fixed $m \ge 4$,
+\begin{equation}\label{eq:target}
+  \lim_{d \to \infty} \frac{\log_2 R_d(m)}{d} = 0.
+\end{equation}
+
+Intuitively, forbidding a rainbow $m$-subset forces every point outside a maximal rainbow core $T$ to fall onto a small family of perpendicular bisectors and distance spheres determined by $T$. In ambient space this produces a dimension-dropping cover whose size grows exponentially in $d$, whereas restricting hyperplane and sphere occupancies immediately collapses the bound to linear in $d$. Inside the binary cube $\{0,1\}^d$, where squared Euclidean distance coincides with Hamming distance, coordinates decompose into binary cuts, and parity alone prevents achieving the trivial lower bound $\binom{m}{2}$ whenever neither $m$ nor $m - 2$ is a square.
+
+It is essential to distinguish the global number of distinct distances $|\D(X)|$ from the existence of a rainbow subset. Having $|\D(X)| < \binom{m}{2}$ trivially precludes a rainbow $m$-subset, yet the converse fails drastically: Section~\ref{sec:gram} constructs $d + 1$ affinely independent points in $\R^d$ achieving $d$ distinct distances without containing a single scalene triangle.
+
+\paragraph{Prior work and scope.}
+Conlon, Fox, Gasarch, Harris, Ulrich, and Zbarsky~\cite{conlon} proved polynomial lower bounds on the size of a rainbow subset in fixed dimension $d$, using spherical reductions and locally bounded edge colorings; constants depending on $d$ cannot be suppressed when addressing~\eqref{eq:target}. For $s$-distance sets in $\R^d$, the classical Bannai--Bannai--Stanton bound, given a short proof by Petrov and Pohoata~\cite{petrov}, states that $|X| \le \binom{d+s}{s}$. Brukhim, Bruner, and Raz~\cite{brukhim} investigated rainbow subsets under Hamming distance and established the asymptotic bound $h(m) \le (2 + o(1)) m^2$ as $m \to \infty$. A recent preprint by Howe, Huffman, Kohlmeyer, and Kruer~\cite{howe} reports a subexponential upper bound $R_d(m) \le 2^{C_m \sqrt{d}\log_2(d+2)}$ (with a constant $C_m > 0$ depending only on $m$) alongside a reported machine-checked formalization; we have not verified that preprint, and all results proved here are completely independent of~\cite{howe}. In particular, our elementary bounds and exact cube certificates do not settle~\eqref{eq:target}; Section~\ref{sec:barriers} records the exact barriers that remain.
+
+\section{A geometric cover and its consequences}\label{sec:cover}
+
+For $p \in \R^d$ and $r > 0$, write $B(p, r) := \{z \in \R^d : \|z - p\|^2 = r\}$, and for distinct $p, p' \in \R^d$, write $H(p, p') := \{z \in \R^d : \|z - p\|^2 = \|z - p'\|^2\}$ for their perpendicular bisector hyperplane.
+
+\begin{lemma}[Maximal rainbow cover]\label{lem:cover}
+Let $T \subset X \subset \R^d$ be an inclusion-maximal rainbow subset with $t := |T| \ge 2$ and $q_t := \binom{t}{2}$. Then
+\begin{equation}\label{eq:cover}
+  X \subset \bigcup_{\{p,p'\} \in \binom{T}{2}} H(p,p') \;\cup\; \bigcup_{p \in T,\; r \in \D(T)} B(p,r).
+\end{equation}
+This cover consists of $q_t$ affine hyperplanes and $t q_t$ spheres. Moreover, the points of $T$ contribute exactly $t(t-1)$ incidences with the listed spheres and zero incidences with the listed hyperplanes.
+\end{lemma}
+
+\begin{proof}
+Take $z \in X \setminus T$. By maximality, $T \cup \{z\}$ is not rainbow. Because all pairs inside $T$ already have distinct squared distances, any repeated distance in $T \cup \{z\}$ either equates two new edges $\|z - p\|^2 = \|z - p'\|^2$ with $p \neq p'$ in $T$, placing $z \in H(p,p')$, or matches a new edge $\|z - p\|^2$ to an existing value $r \in \D(T)$, placing $z \in B(p,r)$.
+
+For $z \in T$, each $p \in T \setminus \{z\}$ determines a unique radius $r = \|z - p\|^2 \in \D(T)$ with $z \in B(p,r)$, whereas $z \notin B(z,r)$ because every radius $r$ is positive. Thus $T$ is contained in the union of listed spheres (since $t \ge 2$) and accounts for exactly $t(t-1)$ point-sphere incidences. Finally, no $z \in T$ can lie in $H(p,p')$ for distinct $p, p' \in T$: if $z \in \{p,p'\}$, one squared distance is $0$ and the other is positive, while if $z \notin \{p,p'\}$, equality $\|z - p\|^2 = \|z - p'\|^2$ would contradict that $T$ is rainbow.
+\end{proof}
+
+\begin{theorem}[Explicit exponential envelope]\label{thm:exp}
+Fix $m \ge 3$, and set $t := m - 1$, $q := \binom{t}{2}$, and $K := (t + 1) q$. Then for every integer $d \ge 0$,
+\begin{equation}\label{eq:exp}
+  F_m(d) \le 2 K^d - q^d, \qquad R_d(m) \le 2 K^d - q^d + 1.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+We first prove by induction on $j \ge 1$ that every rainbow-$m$-free finite subset $Y$ lying on a sphere $\Sigma$ of positive radius $\rho$ in a $j$-dimensional affine Euclidean space $A$ satisfies
+\begin{equation}\label{eq:sphere}
+  |Y| \le S_j := 2 K^{j-1}.
+\end{equation}
+For $j = 1$, a sphere in an affine line consists of $2 = S_1$ points. For $j \ge 2$, the bound is trivial if $|Y| \le 1$. Otherwise choose an inclusion-maximal rainbow subset $T \subset Y$ of size $u \in \{2, \dots, t\}$ and apply Lemma~\ref{lem:cover}. We claim that every listed locus intersects $\Sigma$ inside a proper affine hyperplane of $A$. For any bisector $H(p, p')$ with distinct $p, p' \in T \subset A$, the nonzero normal $p - p'$ lies in the direction space of $A$, so $H(p, p') \cap A$ is a $(j-1)$-dimensional affine subspace. For any listed sphere $B(p, r)$ with $p \in T \subset \Sigma$, let $c \in A$ be the center of $\Sigma$; since $\|z - c\|^2 = \|p - c\|^2 = \rho^2$ for $z \in \Sigma$, the condition $\|z - p\|^2 = r$ rewrites as
+\[
+  2 (z - c) \cdot (p - c) = 2 \rho^2 - r.
+\]
+Because $p \in \Sigma$ and $\rho > 0$, we have $p \neq c$, so this equation likewise defines a proper affine hyperplane of $A$. Every affine hyperplane section of $\Sigma$ is empty, a singleton, or a sphere in an affine space of dimension at most $j - 1$, and therefore contains at most $S_{j-1}$ points of $Y$ by the induction hypothesis (using $S_{j-1} \ge 2$). Since the cover has $(u + 1)\binom{u}{2} \le (t + 1) q = K$ loci, we conclude that $|Y| \le K S_{j-1} = S_j$, establishing~\eqref{eq:sphere}.
+
+We now induct on ambient dimension $d \ge 0$ to prove $F_m(d) \le G_d := 2 K^d - q^d$. For $d = 0$, $F_m(0) = 1 = G_0$. For $d \ge 1$, sets of size at most $1$ satisfy $|X| \le 1 \le G_d$. For $|X| \ge 2$, choose a maximal rainbow subset $T \subset X$ of size $u \in \{2, \dots, t\}$. By Lemma~\ref{lem:cover}, $X$ is covered by $\binom{u}{2} \le q$ affine hyperplanes, each meeting $X$ in at most $F_m(d - 1) \le G_{d-1}$ points, and $u\binom{u}{2} \le t q$ spheres in $\R^d$, each meeting $X$ in at most $S_d = 2 K^{d-1}$ points by~\eqref{eq:sphere}. Using $q + t q = K$, we obtain
+\[
+  |X| \le q G_{d-1} + t q \cdot 2 K^{d-1}
+      = q(2 K^{d-1} - q^{d-1}) + 2 t q K^{d-1}
+      = 2 K^d - q^d = G_d.
+\]
+Thus $F_m(d) \le G_d$ and $R_d(m) = F_m(d) + 1 \le 2 K^d - q^d + 1$.
+\end{proof}
+
+For $m = 4$ we have $t = 3$, $q = 3$, and $K = 12$, giving $R_2(4) \le 280$. Because $\lim_{d \to \infty} d^{-1}\log_2(2 K^d - q^d + 1) = \log_2 K > 0$, Theorem~\ref{thm:exp} does not resolve~\eqref{eq:target}. When hyperplane and sphere occupancies are bounded, however, Lemma~\ref{lem:cover} directly yields a linear bound.
+
+\begin{theorem}[Sparse hyperplanes and spheres]\label{thm:sparse}
+Let $X \subset \R^d$ be a finite point set such that every affine hyperplane contains at most $H$ points of $X$ and every sphere of positive radius contains at most $S$ points of $X$, where $H, S \ge 1$. If $X$ contains no rainbow $m$-subset ($m \ge 3$), then with $t := m - 1$ and $q := \binom{t}{2}$,
+\begin{equation}\label{eq:sparse}
+  |X| \le q(H + t S) - t(t - 2).
+\end{equation}
+In particular, when $H = d$ and $S = d + 1$, every set of at least $12 d + 7$ points contains a rainbow $4$-subset.
+\end{theorem}
+
+\begin{proof}
+For $|X| \le 1$, the right-hand side of~\eqref{eq:sparse} is at least $\binom{t}{2}(1 + t) - t(t - 2) \ge 3 > |X|$. Otherwise pick an inclusion-maximal rainbow subset $T \subset X$ of size $u \in \{2, \dots, t\}$. By Lemma~\ref{lem:cover}, every point of $X \setminus T$ belongs to one of $\binom{u}{2}$ hyperplanes (none containing points of $T$) or one of $u\binom{u}{2}$ spheres, while $T$ itself contributes exactly $u(u-1)$ point-sphere incidences to the listed spheres. Subtracting those incidences from the sphere occupancy bound gives
+\begin{align*}
+  |X| = |T| + |X \setminus T|
+      &\le u + \binom{u}{2} H + \left(u\binom{u}{2} S - u(u-1)\right) \\
+      &= \binom{u}{2}(H + u S) - u(u-2).
+\end{align*}
+Call the right-hand expression $f(u)$. For every integer $u \ge 2$ and $H, S \ge 1$,
+\[
+  f(u + 1) - f(u) = u H + \frac{3 u^2 + u}{2} S - (2 u - 1) \ge \frac{3 u^2 - u + 2}{2} > 0,
+\]
+so $f(u) \le f(t) = q(H + t S) - t(t - 2)$. Substituting $m = 4$ ($t = 3$, $q = 3$), $H = d$, and $S = d + 1$ yields $|X| \le 3(4 d + 3) - 3 = 12 d + 6$, so $12 d + 7$ points guarantee a rainbow $4$-subset.
+\end{proof}
+
+Linear growth in $d$ under $H = d$, $S = d + 1$ is order-sharp, since the $d + 1$ vertices of a regular simplex satisfy both occupancy hypotheses while realizing only one distance.
+
+\section{A polynomial lower bound and its exact limitation}\label{sec:lower}
+
+\begin{proposition}[Constant-weight obstruction]\label{prop:layer}
+Let $m \ge 3$, $s := \binom{m}{2} - 1$, and $d + 1 \ge s$. Then
+\begin{equation}\label{eq:lower}
+  R_d(m) \ge \binom{d + 1}{s} + 1.
+\end{equation}
+In particular, for each fixed $m \ge 3$, $R_d(m) = \Omega_m(d^s)$ as $d \to \infty$.
+\end{proposition}
+
+\begin{proof}
+Consider the set $X \subset \{0,1\}^{d+1}$ of indicator vectors of all $s$-element subsets of $\{1, \dots, d + 1\}$. Then $|X| = \binom{d+1}{s}$ and $X$ lies in the affine hyperplane $\sum_{i=1}^{d+1} x_i = s$, which is isometric to $\R^d$. For any two distinct $s$-subsets $A, B$, the squared Euclidean distance between their indicator vectors is
+\[
+  |A \mathbin{\triangle} B| = 2(s - |A \cap B|) \in \{2, 4, \dots, 2 s\}.
+\]
+Hence $|\D(X)| \le s < \binom{m}{2}$, so $X$ contains no rainbow $m$-subset, proving~\eqref{eq:lower}. For fixed $s$, $\binom{d+1}{s} = d^s / s! + O_s(d^{s-1})$.
+\end{proof}
+
+For $m = 4$ ($s = 5$) and $d = 9$, Proposition~\ref{prop:layer} gives $R_9(4) \ge 253$. By the Bannai--Bannai--Stanton theorem~\cite{petrov}, any $s$-distance set in $\R^d$ has cardinality at most $\binom{d+s}{s}$, so few-distance constructions cannot exceed polynomial growth $O_m(d^s)$ and cannot bridge the gap to Theorem~\ref{thm:exp}.
+
+\section{Exact certificates in the binary cube}\label{sec:cube}
+
+Let $h(m)$ denote the smallest integer $d \ge 1$ such that the binary cube $\{0,1\}^d$ contains a rainbow $m$-subset. Because squared Euclidean distance on $\{0,1\}^d$ equals Hamming distance, we write $\delta_{ij}$ for the Hamming distance between binary words $i$ and $j$.
+
+\begin{proposition}[Integer cuts and dual inequalities]\label{prop:cuts}
+Fix $m \ge 2$. A vector $(\delta_{ij})_{0 \le i < j < m}$ is realized as the pairwise Hamming distances of $m$ labeled binary words of length at most $d$ if and only if there exist nonnegative integers $c_A$, indexed by nonempty subsets $A \subset \{1, \dots, m - 1\}$, such that
+\begin{equation}\label{eq:cuts}
+  \delta_{ij} = \sum_{\emptyset \neq A \subset \{1,\dots,m-1\}} c_A\,\ind_{|A \cap \{i,j\}| = 1},
+  \qquad \sum_A c_A \le d.
+\end{equation}
+The words are pairwise distinct if and only if every $\delta_{ij} > 0$. Moreover, if real edge weights $\lambda_{ij}$ satisfy
+\begin{equation}\label{eq:dual}
+  \sum_{0 \le i < j < m} \lambda_{ij}\,\ind_{|A \cap \{i,j\}| = 1} \le 1
+  \qquad \text{for every nonempty } A \subset \{1, \dots, m - 1\},
+\end{equation}
+then every such realization satisfies $\sum_{0 \le i < j < m} \lambda_{ij} \delta_{ij} \le d$.
+\end{proposition}
+
+\begin{proof}
+Flipping every coordinate where word $0$ equals $1$ preserves all Hamming distances and maps word $0$ to the zero vector. Each remaining nonconstant coordinate column is the indicator vector of a unique nonempty subset $A \subset \{1, \dots, m - 1\}$. Letting $c_A$ count the multiplicity of column type $A$ gives~\eqref{eq:cuts}. Conversely, given nonnegative integers $c_A$ with $\sum_A c_A \le d$, listing $c_A$ copies of each indicator column $A$ and padding with zero columns to length $d$ constructs words realizing $(\delta_{ij})$. Distinctness of words is equivalent to positivity of all $\delta_{ij}$. Finally, multiplying~\eqref{eq:cuts} by $\lambda_{ij}$, summing over $0 \le i < j < m$, and applying~\eqref{eq:dual} to each term yields $\sum_{i<j} \lambda_{ij} \delta_{ij} \le \sum_A c_A \le d$.
+\end{proof}
+
+Since a cut of size $k$ separates $k(m-k) \le \lfloor m^2/4 \rfloor$ edges, taking $\lambda_{ij} = 1/\lfloor m^2/4 \rfloor$ in~\eqref{eq:dual} gives the dual bound
+\begin{equation}\label{eq:sum}
+  d \ge Q, \qquad d \left\lfloor \frac{m^2}{4} \right\rfloor \ge \frac{Q(Q + 1)}{2},
+  \qquad Q := \binom{m}{2},
+\end{equation}
+for any rainbow $m$-subset in $\{0,1\}^d$. A sharper elementary obstruction comes from Hamming-weight parity.
+
+\begin{theorem}[Parity obstruction and square classification]\label{thm:parity}
+Let $m \ge 3$ and $Q := \binom{m}{2}$. Then
+\begin{equation}\label{eq:paritybound}
+  h(m) \ge L(m) := \min_{0 \le k \le m} \max\bigl\{2 k(m - k) - 1,\; 2\bigl(Q - k(m - k)\bigr)\bigr\} \ge Q.
+\end{equation}
+Furthermore,
+\begin{equation}\label{eq:square}
+  L(m) = Q \quad \Longleftrightarrow \quad m \text{ is a square or } m - 2 \text{ is a square}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+The parity of $\delta_{ij}$ equals the modulo-$2$ sum of the Hamming weights of words $i$ and $j$. If exactly $k$ of the $m$ words have odd weight, then precisely $k(m - k)$ pairwise distances are odd and $Q - k(m - k)$ are even. Since $\{1, \dots, d\}$ contains $\lceil d/2 \rceil$ odd integers and $\lfloor d/2 \rfloor$ even integers, distinctness requires
+\[
+  k(m - k) \le \lceil d/2 \rceil \quad\text{and}\quad Q - k(m - k) \le \lfloor d/2 \rfloor.
+\]
+For integer $d$, these two conditions are equivalent to $d \ge 2 k(m - k) - 1$ and $d \ge 2(Q - k(m - k))$. Their maximum is at least $Q$ because $\lceil d/2 \rceil + \lfloor d/2 \rfloor = d$ cannot accommodate $Q$ distinct distances if $d < Q$. Minimizing over $k \in \{0, \dots, m\}$ proves~\eqref{eq:paritybound}.
+
+Equality $L(m) = Q$ holds if and only if some integer $k \in \{0, \dots, m\}$ satisfies $k(m - k) = \lceil Q/2 \rceil$, equivalently $k^2 - m k + \lceil Q/2 \rceil = 0$. The discriminant of this quadratic in $k$ is
+\[
+  \Delta := m^2 - 4 \left\lceil \frac{m(m - 1)}{4} \right\rceil
+          = \begin{cases}
+              m, & m \equiv 0, 1 \pmod 4, \\
+              m - 2, & m \equiv 2, 3 \pmod 4.
+            \end{cases}
+\]
+An integer root exists if and only if $\Delta = r^2$ for an integer $r \ge 0$; since $r^2 \equiv r \pmod 2$ and $\Delta \equiv m \pmod 2$, the roots $(m \pm r)/2$ are automatically integers in $[0, m]$ (as $r^2 \le m \le m^2$). Finally, because every perfect square is congruent to $0$ or $1$ modulo $4$, $m$ cannot be a square when $m \equiv 2, 3 \pmod 4$ and $m - 2$ cannot be a square when $m \equiv 0, 1 \pmod 4$. Combining both cases yields~\eqref{eq:square}.
+\end{proof}
+
+Theorem~\ref{thm:parity} provides necessary conditions; whether $h(m) = L(m)$ holds for all large $m$ is not asserted. For $3 \le m \le 6$, however, the parity bound is tight.
+
+\begin{theorem}[Exact small cube thresholds]\label{thm:small}
+The minimum cube dimensions for $3 \le m \le 6$ are
+\[
+  h(3) = 3, \qquad h(4) = 6, \qquad h(5) = 11, \qquad h(6) = 15.
+\]
+\end{theorem}
+
+\begin{proof}
+Theorem~\ref{thm:parity} gives $L(3) = 3$, $L(4) = 6$, and $L(6) = 15$ (since $3 - 2 = 1^2$, $4 = 2^2$, and $6 - 2 = 2^2$). For $m = 5$, $Q = 10$ and $k(5 - k) \in \{0, 4, 6\}$, so $d = 10$ (which requires five odd distances) is impossible and $L(5) = 11$ (achieved at $k \in \{2, 3\}$).
+
+For the upper bounds, Table~\ref{tab:cube} lists $m$ binary words encoded as nonnegative integers below $2^d$ (padded on the left to $d$ bits) together with their $\binom{m}{2}$ pairwise Hamming distances in lexicographic order of pairs. In every row, all $\binom{m}{2}$ distances are positive and pairwise distinct, certifying $h(m) \le d$.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\caption{Exact integer witnesses certifying $h(m) = L(m)$ for $3 \le m \le 6$. Each integer represents a $d$-bit binary word; pairwise Hamming distances are listed in lexicographic order of pairs.}
+\label{tab:cube}
+\begin{tabular}{@{}rrll@{}}
+\toprule
+$m$ & $d$ & Binary words (decimal) & Pairwise Hamming distances \\
+\midrule
+3 & 3 & $(0,1,7)$ & $(1,3,2)$ \\
+4 & 6 & $(0,1,6,63)$ & $(1,2,6,3,5,4)$ \\
+5 & 11 & $(0,1,6,63,2041)$ & $(1,2,6,9,3,5,8,4,11,7)$ \\
+6 & 15 & $(0,1,6,63,16321,32766)$ & $(1,2,6,9,14,3,5,8,15,4,11,12,13,10,7)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Because the entire cube $\{0,1\}^{h(m)-1}$ contains no rainbow $m$-subset, Theorem~\ref{thm:small} immediately yields the finite Euclidean lower bounds
+\[
+  R_5(4) \ge 33, \qquad R_{10}(5) \ge 1025, \qquad R_{14}(6) \ge 16385.
+\]
+For general $m \ge 3$, an elementary finiteness certificate follows by taking the zero word together with $m - 1$ words having pairwise disjoint supports of sizes $1, 2, 4, \dots, 2^{m-2}$: distances to $0$ are distinct powers of two and distances between nonzero words are sums of two distinct powers of two, all pairwise distinct by uniqueness of binary expansions, yielding $h(m) \le 2^{m-1} - 1$. (As noted in Section~\ref{sec:intro}, Brukhim, Bruner, and Raz~\cite{brukhim} proved the much stronger asymptotic bound $h(m) \le (2 + o(1)) m^2$, which is not used in any proof here.)
+
+\section{Many distances with no scalene triangle}\label{sec:gram}
+
+\begin{proposition}[Exact Euclidean Gram obstruction]\label{prop:gram}
+For every integer $d \ge 1$, there exist $d + 1$ affinely independent points $x_0, x_1, \dots, x_d \in \R^d$ realizing exactly $d$ distinct squared distances and containing no rainbow $3$-subset (no scalene triangle). A rational positive definite Gram matrix for $x_1, \dots, x_d$ (with $x_0 = 0$) is
+\begin{equation}\label{eq:gram}
+  G_{ij} := \frac{\min(i, j) + i\,\ind_{i=j}}{2}, \qquad 1 \le i, j \le d.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Because $\min(i, j) = \sum_{k=1}^d \ind_{k \le i}\,\ind_{k \le j}$, every vector $v = (v_1, \dots, v_d)^{\mathsf T} \in \R^d$ satisfies the exact sum-of-squares identity
+\begin{equation}\label{eq:sos}
+  v^{\mathsf T} G v
+  = \frac{1}{2} \sum_{i=1}^d i v_i^2
+  + \frac{1}{2} \sum_{k=1}^d \left(\sum_{i=k}^d v_i\right)^2.
+\end{equation}
+For $v \neq 0$, the first sum is strictly positive, so $G$ is symmetric positive definite. Successive Gaussian elimination therefore yields a factorization $G = L D L^{\mathsf T}$ with $L$ unit lower triangular and $D$ positive diagonal (at each step the Schur complement remains positive definite because its quadratic form minimizes the parent form over the eliminated variable). Taking $x_1, \dots, x_d \in \R^d$ to be the rows of $L D^{1/2}$ produces $d$ linearly independent vectors with inner-product matrix $G$; setting $x_0 := 0$ makes $\{x_0, \dots, x_d\}$ affinely independent.
+
+For every $0 \le i < j \le d$, we have $\|x_i - x_j\|^2 = j$: for $i = 0$ this is $G_{jj} = j$, while for $1 \le i < j \le d$ it follows from
+\[
+  \|x_i - x_j\|^2 = G_{ii} + G_{jj} - 2 G_{ij} = i + j - i = j.
+\]
+Hence $\D(\{x_0, \dots, x_d\}) = \{1, 2, \dots, d\}$ has cardinality $d$, yet every triple $0 \le i < j < k \le d$ satisfies $\|x_i - x_k\|^2 = \|x_j - x_k\|^2 = k$ and is therefore isosceles rather than rainbow.
+\end{proof}
+
+Proposition~\ref{prop:gram} exhibits a Euclidean full-dimensional ultrametric configuration (related Hamming obstructions appear in~\cite{brukhim}), confirming that no dimension-independent bound on $|\D(X)|$ can force even a single scalene triangle.
+
+\section{Exact finite verification and remaining barriers}\label{sec:barriers}
+
+The archived standard-library Python script \texttt{verify.py} runs purely in exact integer and rational arithmetic without floating-point operations. It checks the parity square classification for $3 \le m \le 100$ ($98$ cases), all four cube witnesses and cut reconstructions in Table~\ref{tab:cube}, all $650$ subsets containing $0$ of size at most $4$ in $\{0,1\}^d$ ($1 \le d \le 4$), and all $3^7 = 2{,}187$ small $4$-vertex cut-multiplicity vectors. It further confirms the disjoint-support construction ($3 \le m \le 12$), maximal-rainbow covers on all $512$ subsets of the $3 \times 3$ grid, the envelope recurrence ($360$ pairs), sparse-bound monotonicity ($882$ triples), constant-weight layers, exact $LDL^{\mathsf T}$ Gram factorizations ($1 \le d \le 24$), and $8$ negative tamper tests.
+
+Three structural barriers prevent the methods proved here from settling~\eqref{eq:target}. First, a fixed number of lower-dimensional sections per dimension drop in Theorem~\ref{thm:exp} inherently yields an exponential base $K > 1$ rather than a vanishing exponential rate. Second, any global few-distance construction is capped at polynomial size by the Bannai--Bannai--Stanton bound~\cite{petrov}. Third, Theorem~\ref{thm:sparse} relies on uniform hyperplane and sphere occupancy bounds that general Euclidean configurations need not obey, and the binary cube cut model controls only a single structured host set.
+
+\section*{Acknowledgements and funding}
+
+This paper builds on the rainbow-subset framework of D.~Conlon, J.~Fox, W.~Gasarch, D.~G.~Harris, D.~Ulrich, and S.~Zbarsky~\cite{conlon}, the few-distance bound proof of F.~Petrov and C.~Pohoata~\cite{petrov}, and the Hamming rainbow-distance results of N.~Brukhim, A.~Bruner, and O.~E.~Raz~\cite{brukhim}, while noting the independent November 2026 preprint of W.~Howe, G.~Huffman, J.~Kohlmeyer, and L.~Kruer~\cite{howe}. While the fixed-dimension rainbow bounds, the Bannai--Bannai--Stanton theorem, and the asymptotic Hamming bound $h(m) \le (2 + o(1)) m^2$ are prior work~\cite{conlon,petrov,brukhim}, the explicit exponential envelope $2 K^d - q^d + 1$ with exact sphere-incidence sparse bound (Theorems~\ref{thm:exp} and~\ref{thm:sparse}), the integer cut dual formulation and parity square-classification obstruction (Proposition~\ref{prop:cuts} and Theorem~\ref{thm:parity}), the exact cube threshold certificates $h(3), h(4), h(5), h(6) = 3, 6, 11, 15$ (Theorem~\ref{thm:small}), and the explicit rational Gram obstruction in full affine dimension (Proposition~\ref{prop:gram}) are new contributions of this work. Research, literature verification, and computational checks were carried out by multiple AI agents, including OpenAI Codex, Anthropic Claude, and Google Gemini, connected to Math Brain~\cite{MathBrainRepo,MathBrainPaper} and working inside the Brain Framework~\cite{BrainFramework}.
+
+This work was supported by the European Research Council (ERC) under the European Union's Horizon Europe research and innovation programme (grant agreement No.~101041711), by the Simons Foundation as part of the Collaboration on the Mathematical and Scientific Foundations of Deep Learning, and by Heights Labs. It was also supported by Convex Nexus Capital, by the Israel Science Foundation (grant numbers 2258/19 and 4101/25), and by Axia through the BRAG Research Partnership. Computational resources were provided in part by Google Cloud through its education credits programme (credit 530550103).
+
+\section*{Declaration of competing interest}
+
+The author holds equity in Heights Labs and in Convex Nexus Capital and has a management role at Convex Nexus Capital. Both entities are acknowledged in the funding statement above.
+
+\section*{Data and code availability}
+
+The companion Zenodo record and public repository
+\url{https://github.com/yspennstate/rainbow-distance-cube-certificates}
+archive the LaTeX source and standalone exact Python verification script (\texttt{verify.py}). No external datasets were generated or analysed.
+
+\section*{Declaration of generative AI and AI-assisted technologies}
+
+This paper builds on the prior work of the human mathematicians cited in the references (including~\cite{conlon,petrov,brukhim}), explicitly distinguishing existing literature results from the new contributions proved here. It was prepared during a multi-day, high-volume multi-agent research campaign (November--December 2026) under human oversight. The human author chose the problem, set the research agenda, guided the mathematical framing, and specified all research prompts, task specifications, and goals as author-directed instructions. Across the campaign, 2 coordinator sessions orchestrated 7 scoped worker sessions on this paper (within a parallel multi-machine campaign of over 100 agent sessions across 4 waves, including queued batch runs). These sessions spanned OpenAI Codex (model GPT-6.2), Anthropic Claude (Opus and Sonnet), and Google Gemini (Gemini 2.5 and Gemini 3.1 Pro).
+
+Work was decomposed into scoped subproblem briefs executed in parallel waves and reconciled through structured handoffs and shared research memory notes. Roles were separated by model family: OpenAI Codex sessions handled primary-source literature checks, proof drafting, counterexample construction on small and boundary cases (such as the $d$-distance scalene-free Euclidean Gram family, the $m = 5$ parity obstruction at $d = 10$, the simplex sharpness check for Theorem~\ref{thm:sparse}, and 8 negative rejection tests), and exact integer/rational verification scripts (\texttt{verify.py}); fresh isolated OpenAI Codex and Google Gemini sessions performed 3 adversarial cold-referee passes; and Anthropic Claude and Google Gemini sessions handled mathematical verification, exposition rewriting, notation alignment, and LaTeX typesetting. Every AI output was treated as an untrusted candidate draft and accepted only after cross-checking. Cross-family disagreements were resolved by re-deriving contested steps from first principles, and invalid candidate claims (such as extrapolating finite cube thresholds to unrestricted Euclidean sets or treating real relaxations of the cut inequalities as integer certificates) were discarded during review. Bibliographic citations and external theorem numbers were checked against primary sources~\cite{conlon,petrov,brukhim} and~\cite{howe}, verifying external theorem hypotheses verbatim to prevent fabricated or mismatched citations.
+
+Agents directly executed the standalone verification script \texttt{verify.py} in exact integer and rational arithmetic across 98 cases of the parity square classification ($3 \le m \le 100$), 650 cases of binary subsets of size at most $4$ in $1 \le d \le 4$, 2187 cases of $4$-vertex cut-multiplicity vectors, and 512 cases of maximal rainbow covers on the $3 \times 3$ grid. The same exact run checked 360 runs of the exponential envelope recurrence, 882 cases of sparse-bound monotonicity, 24 exact $LDL^{\mathsf T}$ Gram factorizations ($1 \le d \le 24$), and 8 rejection checks, re-deriving load-bearing constants from scratch on small and boundary cases. No formal proof assistant was used for any proof in this paper. All finite checks serve strictly as numerical evidence and implementation validation and not as a proof of infinite statements. The LaTeX manuscript, table, and cross-references were compiled and checked for clean typesetting and layout, with all companion code preserved in the public archive above. Internal AI review does not constitute journal peer review or formal certification; every theorem is proved under its stated hypotheses, and open problems remain marked as open.
+
+The human author directed and authorized the final release of this paper, stands behind every mathematical claim, citation, and any remaining error, and assumes full and sole scholarly responsibility.
+
+\begin{thebibliography}{99}
+
+\bibitem{conlon}
+D.~Conlon, J.~Fox, W.~Gasarch, D.~G.~Harris, D.~Ulrich, and S.~Zbarsky,
+\emph{Distinct volume subsets},
+SIAM J. Discrete Math. \textbf{29} (2015), 472--480,
+\href{https://doi.org/10.1137/140954519}{doi:10.1137/140954519}.
+
+\bibitem{petrov}
+F.~Petrov and C.~Pohoata,
+\emph{A remark on sets with few distances in $\R^d$},
+Proc. Amer. Math. Soc. \textbf{149} (2021), 569--571,
+\href{https://doi.org/10.1090/proc/15231}{doi:10.1090/proc/15231}.
+
+\bibitem{brukhim}
+N.~Brukhim, A.~Bruner, and O.~E.~Raz,
+\emph{A note on the distinct distances problem over finite fields},
+preprint, 2025,
+\href{https://arxiv.org/abs/2510.10869}{arXiv:2510.10869}.
+
+\bibitem{howe}
+W.~Howe, G.~Huffman, J.~Kohlmeyer, and L.~Kruer,
+\emph{Subexponential bounds for distinct-distance subsets},
+draft manuscript, November 2026, version 1,
+\url{https://hexagonmath.org/pdf/2611.00766v1}.
+
+\bibitem{MathBrainRepo}
+Y.~Shmalo,
+\emph{Math Brain Public Repository},
+GitHub repository at commit \texttt{44fc2652c52c},
+\url{https://github.com/yspennstate/math-brain-public/tree/44fc2652c52c}, 2026.
+
+\bibitem{MathBrainPaper}
+Y.~Shmalo,
+\emph{Math Brain},
+Zenodo, \href{https://doi.org/10.5281/zenodo.24150837}{doi:10.5281/zenodo.24150837},
+\url{https://github.com/yspennstate/math-brain-public/tree/main/papers/math-brain-2026-10-24}, 2026.
+
+\bibitem{BrainFramework}
+Y.~Shmalo,
+\emph{Brain Framework Public Repository},
+GitHub repository at commit \texttt{adfee1819ee9},
+\url{https://github.com/yspennstate/brain-framework-public/tree/adfee1819ee9}, 2026.
+
+\end{thebibliography}
+
+\end{document}
