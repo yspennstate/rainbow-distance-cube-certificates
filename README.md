@@ -1,5 +1,7 @@
 # Structural bounds and exact cube certificates for rainbow distances
 
+Zenodo: [doi:10.5281/zenodo.24733736](https://doi.org/10.5281/zenodo.24733736) (all versions).
+
 **Author:** Yitzchak Shmalo (Einstein Institute of Mathematics and the Rachel and Selim Benin School of Computer Science and Engineering, The Hebrew University of Jerusalem)
 
 ## Summary
