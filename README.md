@@ -17,7 +17,7 @@ A finite Euclidean point set $X \subset \mathbb{R}^d$ is *rainbow* if all $\bino
 ## Contents
 
 - `main.tex`: LaTeX manuscript (`amsart`).
-- `main.pdf`: Compiled PDF manuscript.
+- [`main.pdf`](main.pdf): Compiled PDF manuscript.
 - `verify.py`: Standalone Python 3.8+ standard-library verification script (exact integer and `fractions.Fraction` arithmetic) validating the parity square classification ($3 \le m \le 100$), all four cube witnesses and cut reconstructions, exhaustive binary subset and cut-multiplicity checks, maximal rainbow covers on the $3 \times 3$ grid, envelope recurrences, sparse-bound monotonicity, constant-weight layers, exact $LDL^{\mathsf T}$ Gram factorizations ($1 \le d \le 24$), and 8 negative tamper tests.
 
 ## Reproducing the verification
